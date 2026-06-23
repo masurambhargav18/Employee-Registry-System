@@ -1,18 +1,24 @@
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || '/api';
+const BASE_URL =
+  process.env.REACT_APP_API_URL ||
+  'https://employee-registry-api-c9r5.onrender.com/api';
 
 const api = axios.create({
   baseURL: BASE_URL,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
-// Response interceptor for error handling
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const message =
-      error.response?.data?.message || error.message || 'Something went wrong';
+      error.response?.data?.message ||
+      error.message ||
+      'Something went wrong';
+
     return Promise.reject(new Error(message));
   }
 );
