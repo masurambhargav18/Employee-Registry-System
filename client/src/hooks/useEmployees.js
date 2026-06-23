@@ -11,12 +11,12 @@ export const useEmployees = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const [filters, setFilters] = useState({
     search: '',
     department: 'All',
     status: 'All',
   });
-  
 
   const fetchEmployees = useCallback(async () => {
     try {
@@ -25,21 +25,28 @@ export const useEmployees = () => {
 
       const params = {};
 
-      if (filters.search) params.search = filters.search;
-      if (filters.department !== 'All')
+      if (filters.search) {
+        params.search = filters.search;
+      }
+
+      if (filters.department !== 'All') {
         params.department = filters.department;
-      if (filters.status !== 'All')
+      }
+
+      if (filters.status !== 'All') {
         params.status = filters.status;
+      }
 
       const [empRes, statsRes] = await Promise.all([
         employeeService.getAll(params),
         employeeService.getStats(),
       ]);
 
-      setEmployees(Array.isArray(empRes) ? empRes : []);
+      // FIX FOR RENDER API RESPONSE
+      setEmployees(empRes?.data || []);
 
       setStats(
-        statsRes || {
+        statsRes?.data || {
           total: 0,
           active: 0,
           onLeave: 0,
@@ -47,7 +54,7 @@ export const useEmployees = () => {
         }
       );
     } catch (err) {
-      console.error(err);
+      console.error('API Error:', err);
 
       setEmployees([]);
       setStats({
